@@ -6,6 +6,7 @@ let P,sel=0,cp=0,tab='nummers',page=0,soft=false,nlen=2,songMode=true,ctx,G,play
 const ch=()=>P.ch[sel],pt=()=>P.pat[cp],notes=(c=ch())=>pt().n[c.id]||(pt().n[c.id]=[]);
 let mt;const say=(s,keep)=>{$('#msg').textContent=s;clearTimeout(mt);if(!keep)mt=setTimeout(()=>$('#msg').textContent='',4500)};
 
+// De naam 'muziekstudio' hieronder en in projectbestanden blijft, zodat eerder bewaard werk blijft laden.
 // Opslag in deze browser: project, bibliotheekindex en audiobestanden.
 const dbp=new Promise(r=>{setTimeout(r,1500,null);try{const o=indexedDB.open('muziekstudio',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch{r(null)}});
 const rq=(m,f)=>dbp.then(d=>d&&new Promise(r=>{try{const t=d.transaction('k',m),x=f(t.objectStore('k'));t.oncomplete=()=>r(x.result??true);t.onerror=t.onabort=()=>r(null)}catch{r(null)}}));
@@ -107,7 +108,7 @@ async function doFile(w){if(w=='open')return $('#proj').click();if(busy)return;b
   if(w=='wav'){const f=[['00 mix.wav',wav(await render(P))]];for(const[i,c]of P.ch.entries()){if(!P.pat.some(p=>p.on.length&&p.n[c.id]?.length))continue;say(`Spoor ${i+1} van ${P.ch.length}…`,1);f.push([String(i+1).padStart(2,'0')+' '+c.name.replace(/[^\p{L}\p{N} _-]/gu,'')+'.wav',wav(await render(P,c.id))])}await give(nm+'.zip',zip(f))}
  }catch(e){say(e.message||'Dat lukte niet.')}finally{busy=false}}
 async function openProj(f){try{const j=JSON.parse(await f.text()),p=j.project;if(!j.muziekstudio||!p.ch.length||!p.pat.length||!p.ch.every(c=>c.id&&(c.kind=='syn'?c.syn:c.edit&&(c.gen||c.sid)))||!p.pat.every(x=>x.n&&Array.isArray(x.on)))throw 0;
-  for(const[id,s]of Object.entries(j.samples||{})){const b=new Blob([Uint8Array.from(atob(s.d),c=>c.charCodeAt(0))],{type:s.type});mem.set(id,b);put('s:'+id,b);if(!lib.some(l=>l.id==id))lib.unshift({id,name:s.name})}put('lib',lib);p.bpm=clamp(+p.bpm||124,60,200);open_(p);say('Project geopend.')}catch{say('Dit is geen projectbestand van Muziekstudio.')}}
+  for(const[id,s]of Object.entries(j.samples||{})){const b=new Blob([Uint8Array.from(atob(s.d),c=>c.charCodeAt(0))],{type:s.type});mem.set(id,b);put('s:'+id,b);if(!lib.some(l=>l.id==id))lib.unshift({id,name:s.name})}put('lib',lib);p.bpm=clamp(+p.bpm||124,60,200);open_(p);say('Project geopend.')}catch{say('Dit is geen projectbestand van Nerambass.')}}
 
 function setStep(i,s,on){const c=P.ch[i],a=notes(c),t=page*16+s,k=a.findIndex(n=>n.t==t);if(k>=0)a.splice(k,1);if(on)a.push({t,p:60,l:1,v:soft?.5:1});const e=$(`.st[data-i="${i}"][data-s="${s}"]`);e.className='st'+(on?' on'+(soft?' soft':''):'');e.setAttribute('aria-pressed',on);if(on&&!playing)hit(c,60,soft?.5:.9)}
 const has=(i,s)=>(pt().n[P.ch[i].id]||[]).some(n=>n.t==page*16+s);

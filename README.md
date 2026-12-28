@@ -1,4 +1,4 @@
-# Muziekstudio
+# Nerambass
 
 Muziek maken in de browser, in de geest van FL Studio en Ableton: stappenraster, pianorol, eigen samples, synth, arrangement en mixer. Met 30 eigen demo's in zes EDM-genres.
 
@@ -25,4 +25,5 @@ Open daarna http://localhost:8000.
 - Projecten en samples staan in de browser (IndexedDB), niet op een server.
 - Bewaren als MP3, WAV of project gebruikt de downloadfunctie van claude.ai en werkt daarbuiten nog niet.
 - De MP3-module (lamejs) wordt van een CDN geladen.
+- De opslag en het projectformaat heten intern nog `muziekstudio`. Laat dat zo: anders is eerder bewaard werk onvindbaar.
 - De galm moet dezelfde samplefrequentie hebben als het toestel, anders start het geluid niet.
