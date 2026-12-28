@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Muziekstudio</title>
+<meta name="claude:search" content="Muziekstudio in de browser om house, techno en pop te maken, in de geest van een digital audio workstation (DAW) zoals FL Studio of Ableton Live. Je klikt beats in een stappenraster, tekent noten in een pianorol, maakt en bewerkt samples, bouwt een arrangement en mixt met galm, echo en pompeffect. Dertig startnummers in zes EDM-genres. Export als MP3 of losse WAV-sporen. Donkere wijnrode werkbank met rode, oranje, gele en witte stapknoppen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#21171a;--pan:#2e2125;--up:#412f34;--line:#533d43;--ink:#fbf1ea;--dim:#cbb4b0;--red:#e8432e;--or:#f58a2c;--ye:#f7cf46;--wh:#f3e8dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 Archivo,"Arial Narrow",Arial,sans-serif;display:grid;grid-template-rows:auto minmax(130px,34%) auto minmax(0,1fr);overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button,select,.file{background:var(--up);border:0;border-radius:5px;min-height:38px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.file{display:inline-flex;align-items:center}.file input{position:absolute;opacity:0;width:1px;height:1px}
+button:hover,.file:hover{filter:brightness(1.18)}
+:focus-visible,.file:focus-within{outline:2px solid var(--ye);outline-offset:1px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--wh);color:#21171a}
+input[type=text],input[type=number],input[type=search]{background:var(--bg);border:1px solid var(--line);border-radius:5px;min-height:38px;padding:0 9px;font-size:16px}
+input[type=range]{accent-color:var(--or);width:100%;height:26px;margin:0;cursor:pointer}
+header{background:var(--red);display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 14px}
+header h1{font-size:19px;font-weight:800;font-stretch:80%;margin:0 8px 0 0}
+header select{width:110px}header button,header select{background:#a82615;color:#fff}
+header #play{background:var(--wh);color:#21171a;font-weight:700;width:86px}
+header label{display:flex;align-items:center;gap:6px;font-weight:600;color:#fff}
+header input[type=number]{width:72px;background:#7e1a0d;border:0;color:#fff}
+header input[type=range]{width:74px;accent-color:#fff}
+.sp{flex:1}
+#arr{overflow:auto;display:flex;align-items:flex-start;background:var(--bg);position:relative}
+#rows{position:sticky;left:0;z-index:3;background:var(--pan);width:136px;flex:none;padding-top:24px}
+#rows button{display:block;width:100%;height:32px;min-height:0;border-radius:0;text-align:left;overflow:hidden;text-overflow:ellipsis;background:var(--pan);border-bottom:1px solid var(--bg)}
+#rows button[aria-pressed=true]{background:var(--up);color:var(--ink);font-weight:700}
+#rows i,.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}
+#rows .new{color:var(--dim)}
+.cv{position:relative;flex:none}canvas{display:block}
+.ph{position:absolute;top:0;bottom:0;left:0;width:2px;background:#fff;pointer-events:none;display:none}
+nav{display:flex;gap:4px;padding:7px 14px;background:var(--pan);overflow-x:auto;border-top:1px solid var(--line)}
+nav button{font-weight:600;flex:none}
+main{overflow:auto;padding:12px 14px 24px;background:var(--pan)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.bar span{color:var(--dim)}
+.rk{display:grid;grid-template-columns:136px 38px repeat(16,minmax(27px,1fr));gap:4px;align-items:center;margin-bottom:5px;min-width:660px;max-width:1240px}
+.rk>.nm{text-align:left;overflow:hidden;text-overflow:ellipsis;position:sticky;left:0;z-index:2}
+.rk>.m{padding:0}.m[aria-pressed=true]{background:var(--red);color:#fff}
+.st{padding:0;height:38px;background:color-mix(in srgb,var(--c) 17%,#33262a)}
+.st.on{background:var(--c)}.st.on.soft{background:linear-gradient(transparent 50%,var(--c) 50%),color-mix(in srgb,var(--c) 30%,#33262a)}
+.st.now{box-shadow:0 0 0 2px #fff}
+.mini{grid-column:span 16;height:38px;padding:0;background:#33262a;overflow:hidden;position:relative}
+.mini b{position:absolute;height:3px;background:var(--or);border-radius:1px}
+#roll{overflow:auto;height:calc(100% - 52px);min-height:180px;display:flex;border:1px solid var(--line);position:relative}
+#keys{position:sticky;left:0;z-index:2;flex:none}
+.ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 22px;max-width:1240px}
+.ed label,.strip label{display:block;font-size:14px}.ed output,.strip output{float:right;color:var(--dim)}
+#wave{width:100%;height:130px;background:var(--bg);border-radius:5px;margin-bottom:12px;touch-action:none;cursor:ew-resize}
+.mix{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.strip{flex:none;width:126px;background:var(--bg);border-radius:6px;padding:9px}
+.strip h3{font-size:15px;margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip .two{display:flex;gap:4px;margin-top:6px}.strip .two button{flex:1;padding:0}
+.mt{height:7px;background:var(--up);border-radius:3px;overflow:hidden;margin:4px 0 8px}.mt i{display:block;height:100%;width:100%;background:var(--ye);transform-origin:0;transform:scaleX(0)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:5px;max-width:1240px}
+.lib div{display:flex;gap:4px}.lib div button:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-width:1240px}.songs>div{display:flex;gap:4px}.songs>div>button:first-child{flex:1}
+.songs button:has(strong){white-space:normal;text-align:left;padding:10px 12px;display:grid;align-content:start;gap:2px}.songs strong{font-size:17px}.songs em{font-style:normal;color:var(--ye)}.songs small{font-size:14px;color:var(--dim)}.songs [aria-pressed=true] :is(em,small){color:inherit}
+h2{font-size:17px;margin:20px 0 8px}p{margin:0 0 12px;color:var(--dim);max-width:68ch}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--wh);color:#21171a;padding:10px 16px;border-radius:6px;font-weight:600;max-width:90vw;z-index:9}#msg:empty{display:none}
+body.drop{outline:4px dashed var(--ye);outline-offset:-6px}
+@media(max-width:600px){header h1,header .sp{display:none}header select{width:98px;padding:0 6px}header,nav,main{padding-inline:10px}body{grid-template-rows:auto minmax(110px,26%) auto minmax(0,1fr)}#rows{width:104px}.rk{grid-template-columns:104px 38px repeat(16,30px)}}
+</style></head><body>
+<header><h1>Muziekstudio</h1>
+<button id="play" data-a="play">Speel</button>
+<button id="mode" data-a="mode"></button>
+<label>BPM <input id="bpm" type="number" min="60" max="200"></label>
+<label>Swing <input id="swing" type="range" min="0" max="0.6" step="0.02"></label>
+<button data-a="undo" aria-label="Ongedaan maken">↶</button><button data-a="redo" aria-label="Opnieuw">↷</button>
+<span class="sp"></span>
+<select id="start" aria-label="Nieuw nummer beginnen"><option value="">Nieuw…</option><option value="techno">Techno</option><option value="house">House</option><option value="pop">Pop</option><option value="leeg">Leeg</option></select>
+<select id="file" aria-label="Bewaren en openen"><option value="">Bestand…</option><option value="mp3">Nummer als MP3</option><option value="wav">Losse WAV-sporen (zip)</option><option value="save">Project bewaren</option><option value="open">Project openen</option></select>
+<claude-comment></claude-comment><claude-share></claude-share></header>
+<section id="arr" aria-label="Arrangement"><div id="rows"></div><div class="cv"><canvas id="song"></canvas><div class="ph" id="ph1"></div></div></section>
+<nav role="tablist"></nav>
+<main id="main"></main>
+<input id="proj" type="file" accept=".json" hidden><div id="msg" role="status"></div>
+<script src="audio.js"></script><script src="songs.js"></script><script src="demos.js"></script><script src="app.js"></script>
+</body></html>
